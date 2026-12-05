@@ -1,13 +1,13 @@
-namespace Anar.Services.Locator;
-
 using Microsoft.Extensions.Options;
 using System.IO.Abstractions;
 using System.Text.Json;
 
+namespace Anar.Services.Locator;
+
 internal interface ILocatorService
 {
     /// <summary>
-    /// Gets list of known inverter locations.
+    ///     Gets list of known inverter locations.
     /// </summary>
     /// <param name="serialNumber">Serial Number of the inverter to find</param>
     /// <returns>Location collection, or empty collection</returns>
@@ -15,8 +15,8 @@ internal interface ILocatorService
 }
 
 /// <summary>
-/// Implementation of ILocatorService that reads the array layout from a local
-/// file.
+///     Implementation of ILocatorService that reads the array layout from a local
+///     file.
 /// </summary>
 internal sealed class LocatorService(
     IFileSystem fileSystem,
@@ -25,7 +25,7 @@ internal sealed class LocatorService(
 ) : ILocatorService
 {
     /// <summary>
-    /// Lazy-loaded list of locations.
+    ///     Lazy-loaded list of locations.
     /// </summary>
     private IList<Location>? _locations;
 
@@ -33,7 +33,7 @@ internal sealed class LocatorService(
         _locations ??= LoadFromFile(options.Value.LayoutFile);
 
     /// <summary>
-    /// Reads the layout file and creates a dictionary of inverter locations.
+    ///     Reads the layout file and creates a dictionary of inverter locations.
     /// </summary>
     /// <param name="fileSystem">File system accessor.</param>
     /// <param name="options">Configuration options accessor.</param>
@@ -54,10 +54,11 @@ internal sealed class LocatorService(
                 return [];
             }
 
-            var text = fileSystem.File.ReadAllText(fileName);
-            var dto = JsonSerializer.Deserialize<LayoutDTO>(text);
-            var list = dto?.ToLocations().ToList() ?? [];
-            logger.LogInformation(LogEvents.LayoutFileLoaded, "Loaded {Count} locations from {File}", list.Count, fileName);
+            string text = fileSystem.File.ReadAllText(fileName);
+            LayoutDTO? dto = JsonSerializer.Deserialize<LayoutDTO>(text);
+            List<Location> list = dto?.ToLocations().ToList() ?? [];
+            logger.LogInformation(LogEvents.LayoutFileLoaded, "Loaded {Count} locations from {File}", list.Count,
+                fileName);
             return list;
         }
         catch (Exception ex)

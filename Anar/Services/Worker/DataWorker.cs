@@ -1,6 +1,6 @@
-namespace Anar.Services.Worker;
-
 using Microsoft.Extensions.Options;
+
+namespace Anar.Services.Worker;
 
 internal sealed class DataWorker(
     IDataProcessor dataProcessor,
@@ -9,14 +9,14 @@ internal sealed class DataWorker(
 ) : BackgroundService
 {
     /// <summary>
-    /// Periodically reads data from IQ Gateway and pushes it to InfluxDB
+    ///     Periodically reads data from IQ Gateway and pushes it to InfluxDB
     /// </summary>
     /// <param name="stoppingToken"></param>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         try
         {
-            using var timer = new PeriodicTimer(options.Value.PollingInterval);
+            using PeriodicTimer timer = new(options.Value.PollingInterval);
             logger.LogDebug("Starting data polling {Period}", timer.Period);
             while (!stoppingToken.IsCancellationRequested)
             {

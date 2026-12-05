@@ -1,7 +1,6 @@
-namespace Anar.Services.Notify;
-
-using Anar.Services;
 using Microsoft.Extensions.Options;
+
+namespace Anar.Services.Notify;
 
 internal sealed class NotifyWorker(
     INotifyProcessor notifyProcessor,
@@ -13,7 +12,7 @@ internal sealed class NotifyWorker(
     {
         try
         {
-            using var timer = new PeriodicTimer(options.Value.PollingInterval);
+            using PeriodicTimer timer = new(options.Value.PollingInterval);
             logger.LogDebug("Starting notification polling {Period}", timer.Period);
             while (!stoppingToken.IsCancellationRequested)
             {

@@ -1,6 +1,6 @@
-namespace Anar.Tests.Services.Notify;
-
 using Anar.Services.Notify;
+
+namespace Anar.Tests.Services.Notify;
 
 public class NotifyQueueTests
 {
@@ -8,7 +8,7 @@ public class NotifyQueueTests
     public void Enqueue_AddsItems()
     {
         // Arrange
-        var queue = new NotifyQueue();
+        NotifyQueue queue = new();
 
         // Act
         queue.Enqueue(new SimpleAlert("test message"));

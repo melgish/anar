@@ -1,27 +1,18 @@
-namespace Anar.Services.Locator.Tests;
-
-using Anar.Services.Locator;
+using Anar.Tests;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Options;
 using System.IO.Abstractions.TestingHelpers;
+
+namespace Anar.Services.Locator.Tests;
 
 public class LocatorTests
 {
     private readonly MockFileSystem _fileSystem = new(
         new Dictionary<string, MockFileData>
         {
-            {
-                @"C:\layout.json",
-                new MockFileData(TestData.LayoutFileJSON)
-            },
-            {
-                @"C:\corrupt.json",
-                new MockFileData(TestData.CorruptFileJSON)
-            },
-            {
-                @"C:\null.json",
-                new MockFileData("null")
-            }
+            { @"C:\layout.json", new MockFileData(TestData.LayoutFileJson) },
+            { @"C:\corrupt.json", new MockFileData(TestData.CorruptFileJson) },
+            { @"C:\null.json", new MockFileData("null") }
         }
     );
 
@@ -29,7 +20,8 @@ public class LocatorTests
 
     private LocatorService Setup(string layoutFile)
     {
-        var options = Options.Create<LocatorOptions>(new() { LayoutFile = layoutFile });
+        IOptions<LocatorOptions> options =
+            Options.Create<LocatorOptions>(new LocatorOptions { LayoutFile = layoutFile });
         return new LocatorService(_fileSystem, options, _logger);
     }
 
@@ -37,7 +29,7 @@ public class LocatorTests
     public void Locator_WhenFileIsGood_CreatesCollection()
     {
         // Act
-        var locator = Setup(@"C:\layout.json");
+        LocatorService locator = Setup(@"C:\layout.json");
 
         // Assert
         Assert.Equal(TestData.LayoutFileLocations, locator.Locations);
@@ -50,7 +42,7 @@ public class LocatorTests
     public void Locator_WhenFileContainsNull_CreatesEmptyCollection()
     {
         // Act
-        var locator = Setup(@"C:\null.json");
+        LocatorService locator = Setup(@"C:\null.json");
 
         // Assert
         Assert.Empty(locator.Locations);
@@ -60,7 +52,7 @@ public class LocatorTests
     public void Locator_WhenFileNotFound_CreatesEmptyCollection()
     {
         // Act
-        var locator = Setup(@"C:\missing.json");
+        LocatorService locator = Setup(@"C:\missing.json");
 
         // Assert
         Assert.Empty(locator.Locations);
@@ -71,7 +63,7 @@ public class LocatorTests
     public void Locator_WhenFileIsCorrupt_CreatesEmptyCollection()
     {
         // Act
-        var locator = Setup(@"C:\corrupt.json");
+        LocatorService locator = Setup(@"C:\corrupt.json");
 
         // Assert
         Assert.Empty(locator.Locations);
@@ -82,7 +74,7 @@ public class LocatorTests
     public void Locator_WhenFileIsNotSet_CreatesEmptyCollection()
     {
         // Act
-        var locator = Setup(string.Empty);
+        LocatorService locator = Setup(string.Empty);
 
         // Assert
         Assert.Empty(locator.Locations);

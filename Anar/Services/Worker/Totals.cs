@@ -11,14 +11,19 @@ namespace Anar.Services.Worker;
 
 internal sealed record Totals(int Watts = 0, int Timestamp = 0)
 {
-    public static Totals FromReadings(IEnumerable<Reading> readings) =>
-        new Totals(
+    public static Totals FromReadings(IEnumerable<Reading> readings)
+    {
+        return new Totals(
             readings.Sum(r => r.Inverter.LastReportWatts),
             readings.Max(r => r.Inverter.LastReportDate)
         );
+    }
 
-    public PointData ToPointData() => PointData
-        .Measurement("totals")
-        .Field("wattsNow", Watts)
-        .Timestamp(Timestamp, WritePrecision.S);
+    public PointData ToPointData()
+    {
+        return PointData
+            .Measurement("totals")
+            .Field("wattsNow", Watts)
+            .Timestamp(Timestamp, WritePrecision.S);
+    }
 }

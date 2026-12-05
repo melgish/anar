@@ -1,10 +1,10 @@
-namespace Anar.Test.Services.Notify;
-
 using Anar.Services;
 using Anar.Services.Notify;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Options;
 using Moq;
+
+namespace Anar.Tests.Services.Notify;
 
 public class NotifyWorkerTests
 {
@@ -12,18 +12,20 @@ public class NotifyWorkerTests
     private readonly Mock<INotifyProcessor> _processor = new();
 
     private IOptions<NotifyOptions> CreateOptions(TimeSpan pollingInterval)
-        => Options.Create(new NotifyOptions { PollingInterval = pollingInterval });
+    {
+        return Options.Create(new NotifyOptions { PollingInterval = pollingInterval });
+    }
 
     [Fact]
     public async Task ExecuteAsync_WhenCancellationRequested_DoesNotProcessNotifications()
     {
         // Arrange
-        var options = CreateOptions(TimeSpan.FromMinutes(1));
+        IOptions<NotifyOptions> options = CreateOptions(TimeSpan.FromMinutes(1));
 
 
         // Act
         await new NotifyWorker(_processor.Object, options, _logger)
-            .InvokeExecuteAsync(new(true));
+            .InvokeExecuteAsync(new CancellationToken(true));
 
         // Assert
         _processor.Verify(x => x.ProcessNotificationsAsync(It.IsAny<CancellationToken>()), Times.Never);
@@ -33,11 +35,11 @@ public class NotifyWorkerTests
     public async Task ExecuteAsync_WhenExceptionIsThrown_LogsError()
     {
         // Arrange
-        var options = CreateOptions(TimeSpan.FromMinutes(1));
-        var tokenSource = new CancellationTokenSource(TimeSpan.FromSeconds(1));
+        IOptions<NotifyOptions> options = CreateOptions(TimeSpan.FromMinutes(1));
+        CancellationTokenSource tokenSource = new(TimeSpan.FromSeconds(1));
         _processor
-             .Setup(x => x.ProcessNotificationsAsync(It.IsAny<CancellationToken>()))
-             .ThrowsAsync(new Exception("Test exception"));
+            .Setup(x => x.ProcessNotificationsAsync(It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new Exception("Test exception"));
 
         // Act
         await new NotifyWorker(_processor.Object, options, _logger)
@@ -51,8 +53,8 @@ public class NotifyWorkerTests
     public async Task ExecuteAsync_CallsService()
     {
         // Arrange
-        var options = CreateOptions(TimeSpan.FromMilliseconds(200));
-        var tokenSource = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
+        IOptions<NotifyOptions> options = CreateOptions(TimeSpan.FromMilliseconds(200));
+        CancellationTokenSource tokenSource = new(TimeSpan.FromMilliseconds(500));
 
         // Act
         await new NotifyWorker(_processor.Object, options, _logger)
@@ -61,5 +63,4 @@ public class NotifyWorkerTests
         // Assert
         _processor.Verify(x => x.ProcessNotificationsAsync(It.IsAny<CancellationToken>()), Times.AtLeastOnce);
     }
-
 }

@@ -10,18 +10,13 @@ public sealed class ReadingTests
     public void ToPointData_WhenLocationIsKnown_ShouldReturnPointData()
     {
         // Arrange
-        var location = new Location("123", "Array 1", 180);
-        var inverter = new Inverter
-        {
-            SerialNumber = "123",
-            LastReportDate = 17123450,
-            LastReportWatts = 1000
-        };
+        Location location = new("123", "Array 1", 180);
+        Inverter inverter = new() { SerialNumber = "123", LastReportDate = 17123450, LastReportWatts = 1000 };
 
-        var reading = new Reading(inverter, location);
+        Reading reading = new(inverter, location);
 
         // Act
-        var result = reading.ToPointData().ToLineProtocol();
+        string result = reading.ToPointData().ToLineProtocol();
 
         // Assert
         Assert.Equal(@"inverter,arrayName=Array\ 1,facing=south,serialNumber=123 watts=1000i 17123450", result);
@@ -31,16 +26,11 @@ public sealed class ReadingTests
     public void ToPointData_WhenLocationIsUnknown_ShouldReturnPointData()
     {
         // Arrange
-        var inverter = new Inverter
-        {
-            SerialNumber = "123",
-            LastReportDate = 17123450,
-            LastReportWatts = 1000
-        };
-        var reading = new Reading(inverter, null);
+        Inverter inverter = new() { SerialNumber = "123", LastReportDate = 17123450, LastReportWatts = 1000 };
+        Reading reading = new(inverter, null);
 
         // Act
-        var result = reading.ToPointData().ToLineProtocol();
+        string result = reading.ToPointData().ToLineProtocol();
 
         // Assert
         Assert.Equal(@"inverter,serialNumber=123 watts=1000i 17123450", result);

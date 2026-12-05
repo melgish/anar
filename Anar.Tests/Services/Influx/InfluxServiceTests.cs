@@ -1,5 +1,3 @@
-namespace Anar.Tests.Services.Influx;
-
 using Anar.Services;
 using Anar.Services.Influx;
 using InfluxDB.Client;
@@ -7,7 +5,8 @@ using InfluxDB.Client.Writes;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Options;
 using Moq;
-using System;
+
+namespace Anar.Tests.Services.Influx;
 
 public sealed class InfluxServiceTests : IInfluxDbClientFactory
 {
@@ -31,7 +30,7 @@ public sealed class InfluxServiceTests : IInfluxDbClientFactory
         )).Returns(Task.CompletedTask);
         return new InfluxService(
             this,
-            Options.Create<InfluxOptions>(new()),
+            Options.Create<InfluxOptions>(new InfluxOptions()),
             _logger
         );
     }
@@ -40,7 +39,7 @@ public sealed class InfluxServiceTests : IInfluxDbClientFactory
     public async Task WritePointsAsync_WhenSuccessful_ShouldWritePoints()
     {
         // Arrange
-        var influxService = Setup();
+        InfluxService influxService = Setup();
 
         // Act
         await influxService.WritePointsAsync([]);
@@ -60,7 +59,7 @@ public sealed class InfluxServiceTests : IInfluxDbClientFactory
     public async Task WritePointsAsync_WhenUnsuccessful_ShouldLogWarning()
     {
         // Arrange
-        var influxService = Setup();
+        InfluxService influxService = Setup();
         _mockWriteApiAsync.Setup(x => x.WritePointsAsync(
             It.IsAny<List<PointData>>(),
             It.IsAny<string>(),

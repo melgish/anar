@@ -1,3 +1,5 @@
+using Anar.Tests;
+
 namespace Anar.Services.Locator.Tests;
 
 public class LayoutDTOTests
@@ -5,9 +7,9 @@ public class LayoutDTOTests
     [Fact]
     public void ToLocations_ConvertsAllLocations()
     {
-        var source = TestData.LayoutFileData;
+        LayoutDTO source = TestData.LayoutFileData;
 
-        var result = source.ToLocations().ToList();
+        List<Location> result = source.ToLocations().ToList();
 
         // Assert
         Assert.Equal(TestData.LayoutFileLocations, result);
