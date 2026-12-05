@@ -1,5 +1,3 @@
-namespace Anar.Tests.Services.Gateway;
-
 using Anar.Services;
 using Anar.Services.Gateway;
 using Anar.Services.Notify;
@@ -9,6 +7,8 @@ using Moq.Protected;
 using System.Net;
 using System.Security.Authentication;
 
+namespace Anar.Tests.Services.Gateway;
+
 public class GatewayServiceTests : IHttpClientFactory
 {
     private readonly FakeLogger<GatewayService> _fakeLogger = new();
@@ -16,10 +16,12 @@ public class GatewayServiceTests : IHttpClientFactory
     private readonly NotifyQueue _notifyQueue = new();
 
     public HttpClient CreateClient(string name)
-        => new(_mockHandler.Object)
+    {
+        return new HttpClient(_mockHandler.Object)
         {
-            BaseAddress = new Uri("http://localhost/api/v1/production/inverters"),
+            BaseAddress = new Uri("http://localhost/api/v1/production/inverters")
         };
+    }
 
     [Fact]
     public async Task GetInvertersAsync_WhenRequestReturnsData_ReturnsInverters()
@@ -40,8 +42,8 @@ public class GatewayServiceTests : IHttpClientFactory
             .Verifiable();
 
         // Act
-        var client = new GatewayService(this, _fakeLogger, _notifyQueue);
-        var result = await client.GetInvertersAsync();
+        GatewayService client = new(this, _fakeLogger, _notifyQueue);
+        IList<Inverter> result = await client.GetInvertersAsync();
 
         // Assert
         Assert.Single(result);
@@ -67,8 +69,8 @@ public class GatewayServiceTests : IHttpClientFactory
             .Verifiable();
 
         // Act
-        var client = new GatewayService(this, _fakeLogger, _notifyQueue);
-        var result = await client.GetInvertersAsync();
+        GatewayService client = new(this, _fakeLogger, _notifyQueue);
+        IList<Inverter> result = await client.GetInvertersAsync();
 
         // Assert
         Assert.Empty(result);
@@ -89,13 +91,13 @@ public class GatewayServiceTests : IHttpClientFactory
             .Verifiable();
 
         // Act
-        var client = new GatewayService(this, _fakeLogger, _notifyQueue);
-        var result = await client.GetInvertersAsync();
+        GatewayService client = new(this, _fakeLogger, _notifyQueue);
+        IList<Inverter> result = await client.GetInvertersAsync();
 
         // Assert
         Assert.Empty(result);
         Assert.Equal(LogEvents.GetInvertersAuthorizationError, _fakeLogger.LatestRecord.Id);
-        Assert.True(_notifyQueue.TryDequeue(out var alert));
+        Assert.True(_notifyQueue.TryDequeue(out Alert? alert));
         Assert.IsType<AuthenticationAlert>(alert);
     }
 
@@ -117,13 +119,13 @@ public class GatewayServiceTests : IHttpClientFactory
             .Verifiable();
 
         // Act
-        var client = new GatewayService(this, _fakeLogger, _notifyQueue);
-        var result = await client.GetInvertersAsync();
+        GatewayService client = new(this, _fakeLogger, _notifyQueue);
+        IList<Inverter> result = await client.GetInvertersAsync();
 
         // Assert
         Assert.Empty(result);
         Assert.Equal(LogEvents.GetInvertersThumbprintError, _fakeLogger.LatestRecord.Id);
-        Assert.False(_notifyQueue.TryDequeue(out var _));
+        Assert.False(_notifyQueue.TryDequeue(out _));
     }
 
     [Fact]
@@ -141,12 +143,12 @@ public class GatewayServiceTests : IHttpClientFactory
             .Verifiable();
 
         // Act
-        var client = new GatewayService(this, _fakeLogger, _notifyQueue);
-        var result = await client.GetInvertersAsync();
+        GatewayService client = new(this, _fakeLogger, _notifyQueue);
+        IList<Inverter> result = await client.GetInvertersAsync();
 
         // Assert
         Assert.Empty(result);
         Assert.Equal(LogEvents.GetInvertersError, _fakeLogger.LatestRecord.Id);
-        Assert.False(_notifyQueue.TryDequeue(out var _));
+        Assert.False(_notifyQueue.TryDequeue(out _));
     }
 }

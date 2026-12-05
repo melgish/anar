@@ -1,10 +1,10 @@
-namespace Anar.Services.Worker;
-
 using Anar.Services.Gateway;
 using Anar.Services.Influx;
 using Anar.Services.Locator;
 
-interface IDataProcessor
+namespace Anar.Services.Worker;
+
+internal interface IDataProcessor
 {
     Task ProcessDataAsync(CancellationToken stoppingToken);
 }
@@ -17,13 +17,13 @@ internal sealed class DataProcessor(
 ) : IDataProcessor
 {
     /// <summary>
-    /// Reads data from IQ Gateway and pushes it to InfluxDB
+    ///     Reads data from IQ Gateway and pushes it to InfluxDB
     /// </summary>
     /// <param name="stoppingToken"></param>
     public async Task ProcessDataAsync(CancellationToken stoppingToken)
     {
         logger.LogDebug("Processing");
-        var inverters = await gatewayService.GetInvertersAsync(stoppingToken);
+        IList<Inverter> inverters = await gatewayService.GetInvertersAsync(stoppingToken);
         if (inverters.Count == 0)
         {
             // Nothing to write.
@@ -31,17 +31,17 @@ internal sealed class DataProcessor(
         }
 
         // Combine inverter data with location data.
-        var readings = (
+        List<Reading> readings = (
             from inverter in inverters
             join location in locator.Locations on
-            inverter.SerialNumber equals location.SerialNumber into locations
+                inverter.SerialNumber equals location.SerialNumber into locations
             from location in locations.DefaultIfEmpty()
             select new Reading(inverter, location)
         ).ToList();
 
         // Calculate the total output from all inverters and use latest
         // timestamp from the readings as 'now'
-        var wattsNow = Totals.FromReadings(readings);
+        Totals wattsNow = Totals.FromReadings(readings);
         logger.LogInformation(LogEvents.CurrentOutput, "CurrentOutput {WattsNow}", wattsNow);
 
         await influxService.WritePointsAsync(
@@ -49,6 +49,6 @@ internal sealed class DataProcessor(
                 .Select(r => r.ToPointData())
                 .Append(wattsNow.ToPointData())
                 .ToList()
-        , stoppingToken);
+            , stoppingToken);
     }
 }

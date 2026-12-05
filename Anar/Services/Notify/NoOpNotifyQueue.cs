@@ -1,7 +1,7 @@
 namespace Anar.Services.Notify;
 
 /// <summary>
-/// A no-op implementation of <see cref="INotifyQueue"/> that is always empty.
+///     A no-op implementation of <see cref="INotifyQueue" /> that is always empty.
 /// </summary>
 internal sealed class NoOpNotifyQueue : INotifyQueue
 {

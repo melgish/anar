@@ -1,5 +1,3 @@
-namespace Anar.Tests.Services.Notify;
-
 using Anar.Services;
 using Anar.Services.Notify;
 using Microsoft.Extensions.Logging.Testing;
@@ -7,18 +5,19 @@ using Moq;
 using Moq.Protected;
 using System.Net;
 
+namespace Anar.Tests.Services.Notify;
+
 public sealed class NotifyProcessorTests : IHttpClientFactory
 {
+    private readonly FakeLogger<NotifyProcessor> _fakeLogger = new();
     private readonly Mock<HttpMessageHandler> _mockHandler = new();
     private readonly NotifyQueue _notifyQueue = new();
-    private readonly FakeLogger<NotifyProcessor> _fakeLogger = new();
     private readonly Mock<ISpamFilter> _spamFilter = new();
 
     HttpClient IHttpClientFactory.CreateClient(string name)
-        => new(_mockHandler.Object)
-        {
-            BaseAddress = new Uri("http://localhost/api/v1/notify/alerts"),
-        };
+    {
+        return new HttpClient(_mockHandler.Object) { BaseAddress = new Uri("http://localhost/api/v1/notify/alerts") };
+    }
 
     private NotifyProcessor CreateProcessor(HttpStatusCode statusCode)
     {
@@ -37,11 +36,7 @@ public sealed class NotifyProcessorTests : IHttpClientFactory
                 ItExpr.IsAny<HttpRequestMessage>(),
                 ItExpr.IsAny<CancellationToken>()
             )
-            .ReturnsAsync(new HttpResponseMessage
-            {
-                StatusCode = statusCode,
-                Content = new StringContent("{}")
-            });
+            .ReturnsAsync(new HttpResponseMessage { StatusCode = statusCode, Content = new StringContent("{}") });
 
         return new NotifyProcessor(
             this,
@@ -55,10 +50,10 @@ public sealed class NotifyProcessorTests : IHttpClientFactory
     public async Task ProcessNotificationsAsync_WhenShuttingDown_DoesNotSend()
     {
         // Arrange
-        var service = CreateProcessor(HttpStatusCode.OK);
+        NotifyProcessor service = CreateProcessor(HttpStatusCode.OK);
 
         // Act
-        await service.ProcessNotificationsAsync(new(true));
+        await service.ProcessNotificationsAsync(new CancellationToken(true));
 
         // Assert
         Assert.Equal(2, _notifyQueue.Count);
@@ -74,7 +69,7 @@ public sealed class NotifyProcessorTests : IHttpClientFactory
     public async Task ProcessNotificationsAsync_WhenOkToSend_Sends()
     {
         // Arrange
-        var service = CreateProcessor(HttpStatusCode.OK);
+        NotifyProcessor service = CreateProcessor(HttpStatusCode.OK);
 
         // Act
         await service.ProcessNotificationsAsync(CancellationToken.None);
@@ -94,7 +89,7 @@ public sealed class NotifyProcessorTests : IHttpClientFactory
     public async Task ProcessNotificationsAsync_WhenRequestFails_LogsWarning()
     {
         // Arrange
-        var service = CreateProcessor(HttpStatusCode.NotFound);
+        NotifyProcessor service = CreateProcessor(HttpStatusCode.NotFound);
 
         // Act
         await service.ProcessNotificationsAsync(CancellationToken.None);

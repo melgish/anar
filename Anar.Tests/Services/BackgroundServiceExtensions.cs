@@ -1,10 +1,12 @@
 using Microsoft.Extensions.Hosting;
 using System.Reflection;
 
+namespace Anar.Tests.Services;
+
 internal static class BackgroundServiceExtensions
 {
     /// <summary>
-    /// Invoke the ExecuteAsync method on a BackgroundService using reflection.
+    ///     Invoke the ExecuteAsync method on a BackgroundService using reflection.
     /// </summary>
     /// <param name="service"></param>
     /// <param name="stoppingToken"></param>
@@ -14,9 +16,13 @@ internal static class BackgroundServiceExtensions
         CancellationToken stoppingToken
     )
     {
-        return (Task)service
-            .GetType()
-            .GetMethod("ExecuteAsync", BindingFlags.Instance | BindingFlags.NonPublic)
-            .Invoke(service, new object[] { stoppingToken });
+        if (service
+                .GetType()
+                .GetMethod("ExecuteAsync", BindingFlags.Instance | BindingFlags.NonPublic) is not { } methodInfo)
+        {
+            throw new InvalidOperationException("Background Service does not implement ExecuteAsync.");
+        }
+
+        return (Task)methodInfo.Invoke(service, [stoppingToken])!;
     }
 }

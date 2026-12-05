@@ -1,5 +1,3 @@
-namespace Anar.Tests.Services.Worker;
-
 using Anar.Services.Gateway;
 using Anar.Services.Influx;
 using Anar.Services.Locator;
@@ -8,12 +6,14 @@ using InfluxDB.Client.Writes;
 using Microsoft.Extensions.Logging.Testing;
 using Moq;
 
+namespace Anar.Tests.Services.Worker;
+
 public sealed class DataProcessorTests
 {
-    readonly Mock<ILocatorService> _locator = new();
-    readonly Mock<IGatewayService> _gateway = new();
-    readonly Mock<IInfluxService> _influx = new();
-    readonly FakeLogger<DataProcessor> _logger = new();
+    private readonly Mock<IGatewayService> _gateway = new();
+    private readonly Mock<IInfluxService> _influx = new();
+    private readonly Mock<ILocatorService> _locator = new();
+    private readonly FakeLogger<DataProcessor> _logger = new();
 
     private void Setup(IList<Inverter> results, IList<Location> locations)
     {

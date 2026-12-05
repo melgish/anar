@@ -1,9 +1,9 @@
-namespace Anar.Services.Influx;
-
 using InfluxDB.Client;
 
+namespace Anar.Services.Influx;
+
 /// <summary>
-/// Abstraction for creating InfluxDBClient instances.
+///     Abstraction for creating InfluxDBClient instances.
 /// </summary>
 internal interface IInfluxDbClientFactory
 {
@@ -11,7 +11,7 @@ internal interface IInfluxDbClientFactory
 }
 
 /// <summary>
-/// Factory for creating InfluxDBClient instances.
+///     Factory for creating InfluxDBClient instances.
 /// </summary>
 internal sealed class InfluxDbClientFactory : IInfluxDbClientFactory
 {

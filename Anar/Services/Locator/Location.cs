@@ -1,7 +1,7 @@
 namespace Anar.Services.Locator;
 
 /// <summary>
-/// Model for matching inverter data with array and facing information.
+///     Model for matching inverter data with array and facing information.
 /// </summary>
 /// <param name="SerialNumber">Identifies the inverter</param>
 /// <param name="ArrayName">Name of array where inverter is located</param>
@@ -9,7 +9,7 @@ namespace Anar.Services.Locator;
 internal sealed record Location(string SerialNumber, string ArrayName, int Azimuth)
 {
     /// <summary>
-    /// Convert Azimuth into a facing value.
+    ///     Convert Azimuth into a facing value.
     /// </summary>
     public string Facing { get; private set; } = Azimuth switch
     {

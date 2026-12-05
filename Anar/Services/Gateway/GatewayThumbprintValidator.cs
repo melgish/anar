@@ -1,12 +1,12 @@
-namespace Anar.Services.Gateway;
-
 using Anar.Services.Notify;
 using Microsoft.Extensions.Options;
 using System.Net.Security;
 using System.Security.Cryptography.X509Certificates;
 
+namespace Anar.Services.Gateway;
+
 /// <summary>
-/// Validates the thumbprint of the certificate against the configured value.
+///     Validates the thumbprint of the certificate against the configured value.
 /// </summary>
 /// <param name="options"></param>
 /// <param name="logger"></param>
@@ -18,8 +18,8 @@ internal sealed class GatewayThumbprintValidator(
 )
 {
     /// <summary>
-    /// Validates that the thumbprint of the certificate matches the
-    /// configured value.
+    ///     Validates that the thumbprint of the certificate matches the
+    ///     configured value.
     /// </summary>
     /// <param name="message"></param>
     /// <param name="cert"></param>

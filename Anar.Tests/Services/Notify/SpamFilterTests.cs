@@ -1,12 +1,12 @@
-namespace Anar.Tests.Services.Notify;
-
 using Anar.Services.Notify;
 using Microsoft.Extensions.Options;
 
+namespace Anar.Tests.Services.Notify;
+
 public class SpamFilterTests
 {
+    private readonly IOptions<NotifyOptions> _options = Options.Create<NotifyOptions>(new NotifyOptions());
     private readonly TestTimeProvider _timeProvider = new();
-    private readonly IOptions<NotifyOptions> _options = Options.Create<NotifyOptions>(new());
 
     private SpamFilter Setup()
     {
@@ -17,10 +17,10 @@ public class SpamFilterTests
     public void IsOkToSend_ReturnsTrue_WhenAlertIsNotInDictionary()
     {
         // Arrange
-        var spamFilter = Setup();
+        SpamFilter spamFilter = Setup();
 
         // Act
-        var result = spamFilter.IsOkToSend(new SimpleAlert("test"));
+        bool result = spamFilter.IsOkToSend(new SimpleAlert("test"));
 
         // Assert
         Assert.True(result);
@@ -30,11 +30,11 @@ public class SpamFilterTests
     public void IsOkToSend_ReturnsFalse_WhenAlertIsInDictionary()
     {
         // Arrange
-        var spamFilter = Setup();
+        SpamFilter spamFilter = Setup();
 
         // Act
         spamFilter.IsOkToSend(new SimpleAlert("test"));
-        var result = spamFilter.IsOkToSend(new SimpleAlert("test"));
+        bool result = spamFilter.IsOkToSend(new SimpleAlert("test"));
 
         // Assert
         Assert.False(result);
@@ -44,13 +44,13 @@ public class SpamFilterTests
     public void IsOkToSend_ReturnsTrue_WhenAlertIsInDictionaryButExpired()
     {
         // Arrange
-        var spamFilter = Setup();
+        SpamFilter spamFilter = Setup();
         _timeProvider.SetTwoDaysAgo();
         spamFilter.IsOkToSend(new SimpleAlert("test"));
         _timeProvider.SetNow();
 
         // Act
-        var result = spamFilter.IsOkToSend(new SimpleAlert("test"));
+        bool result = spamFilter.IsOkToSend(new SimpleAlert("test"));
 
         // Assert
         Assert.True(result);
@@ -60,7 +60,7 @@ public class SpamFilterTests
     public void FlushExpired_RemovesExpiredAlerts()
     {
         // Arrange
-        var spamFilter = Setup();
+        SpamFilter spamFilter = Setup();
         _timeProvider.SetTwoDaysAgo();
         spamFilter.IsOkToSend(new SimpleAlert("test"));
         spamFilter.IsOkToSend(new ThumbprintAlert("expected", "actual"));

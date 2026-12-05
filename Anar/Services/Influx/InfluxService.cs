@@ -1,15 +1,16 @@
-namespace Anar.Services.Influx;
-
+using InfluxDB.Client;
 using InfluxDB.Client.Writes;
 using Microsoft.Extensions.Options;
 
+namespace Anar.Services.Influx;
+
 /// <summary>
-/// Accessor to write data to influxdb in batches of points.
+///     Accessor to write data to influxdb in batches of points.
 /// </summary>
 internal interface IInfluxService
 {
     /// <summary>
-    /// Writes a collection of point values to influx db
+    ///     Writes a collection of point values to influx db
     /// </summary>
     /// <param name="points">Collection of points to write</param>
     /// <param name="cancellationToken"></param>
@@ -17,7 +18,7 @@ internal interface IInfluxService
 }
 
 /// <summary>
-/// Implements IInfluxService
+///     Implements IInfluxService
 /// </summary>
 internal sealed class InfluxService(
     IInfluxDbClientFactory clientFactory,
@@ -26,7 +27,7 @@ internal sealed class InfluxService(
 ) : IInfluxService
 {
     /// <summary>
-    /// Writes a collection of point values to influx db
+    ///     Writes a collection of point values to influx db
     /// </summary>
     /// <param name="points">Collection of points to write</param>
     /// <param name="cancellationToken"></param>
@@ -34,10 +35,10 @@ internal sealed class InfluxService(
     {
         try
         {
-            var opts = options.Value;
+            InfluxOptions opts = options.Value;
 
-            using var client = clientFactory.CreateClient(opts.Uri, opts.Token);
-            var api = client.GetWriteApiAsync();
+            using IInfluxDBClient client = clientFactory.CreateClient(opts.Uri, opts.Token);
+            IWriteApiAsync api = client.GetWriteApiAsync();
 
             await api.WritePointsAsync(points, opts.Bucket, opts.Organization, cancellationToken);
             logger.LogDebug(LogEvents.WrotePoints, "Wrote {Count} points to {Bucket}", points.Count, opts.Bucket);
